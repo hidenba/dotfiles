@@ -155,6 +155,7 @@ phase_system() {
         "modules-load.d/hid-logitech.conf"
         "udev/rules.d/80-logitech-wheel.rules"
         "paru.conf"
+        "ca-certificates/trust-source/blocklist/emSign-Root-CA-G1.pem"
     )
 
     # System-wide configs - show diff but don't auto-copy (may need manual merge)
@@ -186,6 +187,10 @@ phase_system() {
             ok "Copied: $dst"
         fi
     done
+
+    # Rebuild CA trust store so ca-certificates/trust-source/blocklist takes effect
+    sudo update-ca-trust
+    ok "Updated CA trust store"
 
     # resolv.conf: link to systemd-resolved stub so CEF-based apps (Steam, etc.) can resolve DNS
     if [ ! -L /etc/resolv.conf ] || [ "$(readlink /etc/resolv.conf)" != "/run/systemd/resolve/stub-resolv.conf" ]; then
