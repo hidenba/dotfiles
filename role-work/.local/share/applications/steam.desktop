@@ -1,0 +1,7 @@
+[Desktop Entry]
+# Steam is used only by hidenba-home. Hide it from fuzzel for the work user
+# (overrides /usr/share/applications/steam.desktop).
+Type=Application
+Name=Steam
+Hidden=true
+NoDisplay=true
