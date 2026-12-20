@@ -101,6 +101,11 @@ phase_dotfiles() {
 
     cd "$DOTFILES_DIR"
 
+    # On a fresh home, stow would fold ~/.local/share into a symlink to
+    # desktop-entries/ and app data (Steam etc.) would end up inside the repo.
+    # Pre-create it so only share/applications gets linked.
+    mkdir -p "$HOME/.local/share"
+
     # Dry run first
     info "Running stow --simulate..."
     local failed=0
