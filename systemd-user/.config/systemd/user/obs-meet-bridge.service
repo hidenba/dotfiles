@@ -3,7 +3,7 @@ Description=OBS Meet Bridge - auto-toggle virtual camera
 After=graphical-session.target
 
 [Service]
-ExecStart=/usr/bin/python3 /home/hidenba/.local/bin/obs-meet-bridge.py
+ExecStart=/usr/bin/python3 %h/.local/bin/obs-meet-bridge.py
 Restart=on-failure
 RestartSec=5
 

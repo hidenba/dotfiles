@@ -271,7 +271,7 @@ workspace "WS3" {
 }
 
 // Emacs keybindings via xremap
-spawn-sh-at-startup "sleep 1 && xremap /home/hidenba/.config/xremap/config.yml"
+spawn-sh-at-startup "sleep 1 && xremap --watch ~/.config/xremap/config.yml"
 
 // XWayland support via xwayland-satellite
 spawn-at-startup "xwayland-satellite"
@@ -293,24 +293,12 @@ spawn-at-startup "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1"
 spawn-sh-at-startup "gnome-keyring-daemon --start --components=secrets"
 spawn-at-startup "1password" "--silent"
 spawn-sh-at-startup "swaybg -i ~/Pictures/wallpaper/wallpaper.png -m fill"
-// WS1: Chrome (work profile). The personal profile is intentionally NOT
-// spawned here — session-layout.sh launches it after snapshotting every
-// "google-chrome" window that exists by then, so any session-restored work
-// windows can be reliably told apart from the personal one.
-spawn-sh-at-startup "google-chrome-stable --profile-directory='Profile 1'"
-// WS2: Terminal
-spawn-at-startup "alacritty"
-// WS3: Gmail | Calendar | Slack | TOKIMEKI | X
-// sleep 5s to let main Chrome establish its singleton before app instances start
-spawn-sh-at-startup "sleep 5 && google-chrome-stable --profile-directory='Profile 1' --app-id=fmgjjmmmlfnkbppncabfkddbjimcfncm"
-spawn-sh-at-startup "sleep 5 && google-chrome-stable --profile-directory='Profile 1' --app-id=kjbdgfilnfhdoflbpgamdcdgpehopbep"
-spawn-at-startup "slack"
-spawn-sh-at-startup "sleep 5 && google-chrome-stable --profile-directory=Default --app-id=oabljfpldnlibhnolagcomejpdljdgda"
-spawn-sh-at-startup "sleep 5 && google-chrome-stable --profile-directory=Default --app-id=lodlkdfmihgonocnmddehnfgiljnadcf"
 // OBS is managed by systemd user service (obs.service)
 spawn-sh-at-startup "swayidle -w timeout 300 'swaylock -f' timeout 600 'systemctl suspend'"
-// Arrange windows to their workspaces and columns
-spawn-sh-at-startup "/home/hidenba/.local/bin/session-layout.sh"
+// Role-specific startup apps (work: Chrome work profile, Slack, layout script /
+// home: personal apps). Provided by the role-work / role-home stow package;
+// resolved relative to ~/.config/niri/.
+include "startup.kdl"
 
 // To run a shell command (with variables, pipes, etc.), use spawn-sh-at-startup:
 // spawn-sh-at-startup "qs -c ~/source/qs/MyAwesomeShell"

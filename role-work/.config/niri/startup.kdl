@@ -1,0 +1,17 @@
+// Startup apps for the work user (hidenba). Included from config.kdl.
+// WS1: Chrome (work profile). The personal profile is intentionally NOT
+// spawned here — session-layout.sh launches it after snapshotting every
+// "google-chrome" window that exists by then, so any session-restored work
+// windows can be reliably told apart from the personal one.
+spawn-sh-at-startup "google-chrome-stable --profile-directory='Profile 1'"
+// WS2: Terminal
+spawn-at-startup "alacritty"
+// WS3: Gmail | Calendar | Slack | TOKIMEKI | X
+// sleep 5s to let main Chrome establish its singleton before app instances start
+spawn-sh-at-startup "sleep 5 && google-chrome-stable --profile-directory='Profile 1' --app-id=fmgjjmmmlfnkbppncabfkddbjimcfncm"
+spawn-sh-at-startup "sleep 5 && google-chrome-stable --profile-directory='Profile 1' --app-id=kjbdgfilnfhdoflbpgamdcdgpehopbep"
+spawn-at-startup "slack"
+spawn-sh-at-startup "sleep 5 && google-chrome-stable --profile-directory=Default --app-id=oabljfpldnlibhnolagcomejpdljdgda"
+spawn-sh-at-startup "sleep 5 && google-chrome-stable --profile-directory=Default --app-id=lodlkdfmihgonocnmddehnfgiljnadcf"
+// Arrange windows to their workspaces and columns
+spawn-sh-at-startup "~/.local/bin/session-layout.sh"

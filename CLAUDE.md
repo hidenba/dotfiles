@@ -31,6 +31,8 @@ GNU Stowによるdotfiles管理リポジトリ。Arch Linux + Niri (Wayland) 環
 | `systemd-user/` | `~/.config/systemd/user/` | obs-meet-bridge.service |
 | `desktop-entries/` | `~/.local/share/applications/` | com.anthropic.Claude.desktop (gnome-libsecretフラグ付きオーバーライド), browser-dispatch.desktop (http/httpsハンドラー) |
 | `scripts/` | `~/.local/bin/` | カスタムスクリプト群 |
+| `role-work/` | `~/.config/niri/`, `~/.config/waybar/` | 仕事ユーザー (hidenba) 専用の自動起動・waybarモジュール |
+| `role-home/` | 同上 | 個人/ゲームユーザー (hidenba-home) 専用。Steamはこちら |
 
 ## Key Commands
 
@@ -56,6 +58,8 @@ pacman -Qm  | awk '{print $1}' > packages/aur.txt
 - `/etc/` 以下のシステム設定は `etc/` ディレクトリに置き、install.shの `phase_system` に追記
 - `u2f_keys` やシークレット情報はGitに含めない
 - `fstab`, `grub` のUUIDはPC固有なので手動対応
+- ユーザーごとに違う設定は `role-work/` / `role-home/` に置く (`install.sh [work|home]`)。共通ファイルに `/home/hidenba` を直書きしない (`~`, `$HOME`, `%h` を使う)
+- 仕事関係 (Slack, VPN, 業務シークレット) は hidenba のみ。Steam は hidenba-home のみ
 
 ## Environment
 

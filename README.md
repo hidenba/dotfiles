@@ -38,6 +38,8 @@ Arch Linux (Niri/Wayland) 環境の設定ファイル管理リポジトリ。
 ├── systemd-user/       # ユーザーサービス
 ├── desktop-entries/    # .desktop オーバーライド (claude-desktop, browser-dispatch)
 ├── scripts/            # ~/.local/bin/ カスタムスクリプト
+├── role-work/          # 仕事ユーザー (hidenba) 専用: niri自動起動・waybarモジュール
+├── role-home/          # 個人/ゲームユーザー (hidenba-home) 専用: 同上
 ├── etc/                # /etc/ システム設定 (Stow対象外)
 ├── wallpaper/          # 壁紙 (デスクトップ、ロック画面、ログイン画面)
 ├── packages/           # pacman/AUR パッケージリスト
@@ -252,6 +254,41 @@ mkdir -p newapp/.config/newapp
 mv ~/.config/newapp/config newapp/.config/newapp/
 stow --target="$HOME" newapp
 ```
+
+## ユーザー分離 (work / home)
+
+同じPCに2ユーザーを置き、仕事とゲームを分けている。設定は同じdotfilesを共有し、違いは `role-*` パッケージだけに閉じ込める。
+
+| ユーザー | role | 用途 | sudo |
+|---------|------|------|------|
+| `hidenba` | `work` | 仕事 (Slack, Chrome仕事プロファイル, VPN, docker, 開発) | あり (wheel) |
+| `hidenba-home` | `home` | 個人・ゲーム (Steam) | なし |
+
+| role パッケージの中身 | 役割 |
+|----------------------|------|
+| `.config/niri/startup.kdl` | `config.kdl` の `include "startup.kdl"` で読まれる自動起動アプリ |
+| `.config/waybar/modules.jsonc` | `config.jsonc` の `include` で読まれる `modules-right` (home は VPN ボタンなし) |
+
+- `./install.sh` (= `./install.sh work`) — 従来どおり全フェーズ。パッケージ・`/etc`・システムサービスはこちらで管理
+- `./install.sh home` — sudo不要な Phase 2 (stow) とユーザーサービスのみ
+- Steam のデータ (`~/.local/share/Steam`) と Factorio のセーブ (`~/.factorio`) は `hidenba-home` 側にある。仕事ユーザーでは Steam を起動しない
+- 仕事のシークレット (`~/.zshenv.local`, AWS, VPN証明書など) は `hidenba` 側にのみ置く
+
+### hidenba-home の作成手順 (仕事ユーザーで実行)
+
+```bash
+sudo useradd -m -G input -s /bin/zsh hidenba-home   # input: xremap (uinput)
+sudo passwd hidenba-home
+# dotfiles: ローカルのリポジトリから clone し、remote を GitHub (HTTPS, 読み取り専用) に向ける
+sudo git clone ~/.dotfiles /home/hidenba-home/.dotfiles
+sudo git -C /home/hidenba-home/.dotfiles remote set-url origin https://github.com/hidenba/dotfiles.git
+sudo chown -R hidenba-home: /home/hidenba-home/.dotfiles
+# YubiKey: 同じ鍵を新ユーザーにも登録 (u2f_keys の行頭ユーザー名を差し替え)
+sudo install -d -o hidenba-home -g hidenba-home /home/hidenba-home/.config/Yubico
+sed 's/^hidenba:/hidenba-home:/' ~/.config/Yubico/u2f_keys | sudo install -m 600 -o hidenba-home -g hidenba-home /dev/stdin /home/hidenba-home/.config/Yubico/u2f_keys
+```
+
+その後 `hidenba-home` でログインして `~/.dotfiles/install.sh home` を実行する。設定を変えたときは `hidenba` 側で commit & push し、`hidenba-home` 側で `git pull`。
 
 ## YubiKey (FIDO2/U2F) 認証
 

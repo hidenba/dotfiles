@@ -2,7 +2,16 @@
 set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "$0")" && pwd)"
-STOW_PACKAGES=(shell alacritty niri waybar pipewire obs mako fuzzel swaylock xremap fcitx5 wayland-flags git tig yazi systemd-user scripts wallpaper gtk desktop-entries)
+
+# Role: "work" (hidenba: work apps, VPN, system admin) or
+#       "home" (hidenba-home: personal/gaming, no sudo -> user-level phases only)
+ROLE="${1:-work}"
+case "$ROLE" in
+    work|home) ;;
+    *) echo "Usage: $0 [work|home]" >&2; exit 1 ;;
+esac
+
+STOW_PACKAGES=(shell alacritty niri waybar pipewire obs mako fuzzel swaylock xremap fcitx5 wayland-flags git tig yazi systemd-user scripts wallpaper gtk desktop-entries "role-$ROLE")
 
 # Colors
 RED='\033[0;31m'
@@ -251,9 +260,16 @@ phase_services() {
     )
 
     local user_services=(
-        "obs-meet-bridge.service"
         "tailscale-sleep-inhibit.service"
     )
+    if [ "$ROLE" = "work" ]; then
+        user_services+=("obs-meet-bridge.service")
+    fi
+
+    # home role has no sudo: system services are managed from the work user
+    if [ "$ROLE" = "home" ]; then
+        system_services=()
+    fi
 
     for svc in "${system_services[@]}"; do
         if systemctl is-enabled "$svc" &>/dev/null; then
@@ -323,6 +339,21 @@ main() {
     echo "  dotfiles: $DOTFILES_DIR"
     echo "========================================="
     echo ""
+
+    info "Role: $ROLE"
+
+    if [ "$ROLE" = "home" ]; then
+        # No sudo for the home user: packages, /etc and system services are
+        # handled by running install.sh as the work user.
+        phase_dotfiles
+        phase_services
+        echo ""
+        warn "=== Manual steps remaining (home) ==="
+        echo "  1. Log in to apps: Chrome, Steam, 1Password, etc."
+        echo ""
+        ok "Setup complete!"
+        return
+    fi
 
     if confirm "Phase 1: Install packages?"; then
         phase_packages

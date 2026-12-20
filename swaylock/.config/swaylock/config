@@ -1,4 +1,4 @@
-image=/home/hidenba/Pictures/wallpaper/lock_bg.png
+image=~/Pictures/wallpaper/lock_bg.png
 scaling=fill
 indicator-caps-lock
 show-failed-attempts

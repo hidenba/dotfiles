@@ -1,0 +1,19 @@
+// Included from config.jsonc. modules-right differs per user role.
+{
+    "modules-right": [
+        "idle_inhibitor",
+        "pulseaudio",
+        "network",
+        "custom/vpn",
+        "custom/tailscale",
+        "custom/sleep-lock",
+        "group/cpu",
+        "group/gpu",
+        "custom/weather",
+        "clock",
+        "custom/keylight",
+        "custom/service",
+        "tray",
+        "custom/power"
+    ]
+}
