@@ -270,9 +270,10 @@ workspace "WS3" {
     open-on-output "DP-5"
 }
 
-// Emacs keybindings via xremap. The wrapper runs xremap only while this
-// session is on screen, so a second user's session (tty2) gets the keyboard.
-spawn-sh-at-startup "sleep 1 && exec ~/.local/bin/xremap-session"
+// Emacs keybindings via xremap, plus audio re-scan on user switch.
+// session-switch runs xremap only while this session is on screen and
+// restarts WirePlumber when switching tty1 <-> tty2 (see the script).
+spawn-sh-at-startup "sleep 1 && exec ~/.local/bin/session-switch"
 
 // XWayland: niri starts xwayland-satellite on demand and sets DISPLAY itself,
 // picking a free display number (a second user's session must not use :0).

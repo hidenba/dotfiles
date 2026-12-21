@@ -1,13 +1,21 @@
 #!/bin/bash
-# Run xremap only while this login session is the one on screen.
+# Follow this login session becoming active / inactive (Ctrl+Alt+F1 / F2).
 #
-# Two users can be logged in at once (tty1 / tty2, switched with Ctrl+Alt+Fn).
-# xremap grabs the physical keyboard exclusively and keeps the grab even when
-# its session is in the background, so the other session gets no keys. Start
-# xremap when our session becomes active and stop it when it goes inactive.
+# Two users can be logged in at once (tty1 / tty2). logind moves device ACLs
+# to the session on screen, but some per-user daemons don't follow:
+#
+# - xremap grabs the keyboard exclusively and keeps the grab from the
+#   background, so the other session gets no keys
+#   -> run xremap only while active.
+# - WirePlumber enumerates ALSA cards only at startup: the session that comes
+#   to the front sees no speakers, and the one going to the back keeps the
+#   cards open
+#   -> restart WirePlumber on every switch (re-scan with the new ACLs;
+#      running streams stay connected and are re-linked).
 cfg="$HOME/.config/xremap/config.yml"
 sid="${XDG_SESSION_ID:-$(loginctl show-user "$USER" -p Display --value)}"
 pid=""
+prev=""
 
 stop_xremap() {
     if [ -n "$pid" ]; then
@@ -24,7 +32,14 @@ while :; do
         # session is gone
         stop_xremap
         exit 0
-    elif [ "$active" = yes ]; then
+    fi
+
+    if [ -n "$prev" ] && [ "$active" != "$prev" ]; then
+        systemctl --user restart wireplumber.service
+    fi
+    prev="$active"
+
+    if [ "$active" = yes ]; then
         # (re)start; a failed start (keyboard still grabbed by the other
         # session's xremap for a moment) is retried on the next tick
         if [ -z "$pid" ] || ! kill -0 "$pid" 2>/dev/null; then
