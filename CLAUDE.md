@@ -59,7 +59,7 @@ pacman -Qm  | awk '{print $1}' > packages/aur.txt
 - `u2f_keys` やシークレット情報はGitに含めない
 - `fstab`, `grub` のUUIDはPC固有なので手動対応
 - ユーザーごとに違う設定は `role-work/` / `role-home/` に置く (`install.sh [work|home]`)。共通ファイルに `/home/hidenba` を直書きしない (`~`, `$HOME`, `%h` を使う)
-- 仕事関係 (Slack, VPN, 業務シークレット) は hidenba のみ。Steam は hidenba-home のみ
+- 仕事関係 (Slack, VPN, 業務シークレット, Chrome Profile 1) は hidenba のみ。Steam と個人用 Chrome (Default, TOKIMEKI / X) は hidenba-home のみ
 
 ## Environment
 

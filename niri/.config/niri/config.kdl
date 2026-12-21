@@ -355,7 +355,7 @@ window-rule {
     match app-id="slack"
     default-column-width { proportion 0.33333; }
 }
-// WS3: TOKIMEKI, X (23% width)
+// WS3: TOKIMEKI, X (23% width) — hidenba-home only (role-home)
 window-rule {
     match app-id=r#"^chrome-oabljfpldnlibhnolagcomejpdljdgda-Default$"#
     default-column-width { proportion 0.23333; }

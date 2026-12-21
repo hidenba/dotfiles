@@ -276,7 +276,7 @@ stow --target="$HOME" newapp
 
 ### 2つのデスクトップを切り替える
 
-両ユーザーでログインしたままにして、画面ごと切り替えて使う。プライベートの Chrome (メール・買い物・調べもの) と Steam は hidenba-home 側で開く。仕事側の Chrome Default プロファイルは TOKIMEKI / X のアプリ用にだけ残している。
+両ユーザーでログインしたままにして、画面ごと切り替えて使う。プライベートの Chrome (メール・買い物・調べもの、TOKIMEKI / X のアプリ) と Steam は hidenba-home 側で開く。仕事側では個人用プロファイル (Default) を使わない: `role-work` の `google-chrome.desktop` と `browser-dispatch.conf` で Chrome の起動・リンクを仕事用プロファイル (Profile 1) に固定している。
 
 | VT | 入り方 | 切り替えキー |
 |----|--------|-------------|

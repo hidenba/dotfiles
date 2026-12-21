@@ -2,10 +2,10 @@
 # Arrange windows at startup:
 # - WS1 (DP-6, left):           Chrome work profile (all session-restored
 #                               work windows go here)
-# Personal browsing (Chrome Default profile window) lives in the hidenba-home
-# session now (Ctrl+Alt+F2); only the TOKIMEKI / X apps stay here.
 # - WS2 (DP-4, center):         Alacritty
-# - WS3 (DP-5, above center):   Gmail(top)+Calendar(bottom) | Slack | TOKIMEKI | X
+# - WS3 (DP-5, above center):   Gmail(top)+Calendar(bottom) | Slack
+# The personal Chrome profile (incl. TOKIMEKI / X) is not used here: it lives
+# in the hidenba-home session (Ctrl+Alt+F2).
 
 # Seconds to wait after the first work Chrome window appears before
 # snapshotting — session restore can spawn additional work windows in this
@@ -76,8 +76,6 @@ alacritty_id=$(wait_for_app "Alacritty")
 gmail_id=$(wait_for_app "chrome-fmgjjmmmlfnkbppncabfkddbjimcfncm-Profile_1")
 calendar_id=$(wait_for_app "chrome-kjbdgfilnfhdoflbpgamdcdgpehopbep-Profile_1")
 slack_id=$(wait_for_app "slack")
-tokimeki_id=$(wait_for_app "chrome-oabljfpldnlibhnolagcomejpdljdgda-Default")
-x_id=$(wait_for_app "chrome-lodlkdfmihgonocnmddehnfgiljnadcf-Default")
 
 sleep 0.5
 
@@ -89,72 +87,39 @@ move_to_workspace "$alacritty_id" "WS2"
 move_to_workspace "$gmail_id" "WS3"
 move_to_workspace "$calendar_id" "WS3"
 move_to_workspace "$slack_id" "WS3"
-move_to_workspace "$tokimeki_id" "WS3"
-move_to_workspace "$x_id" "WS3"
 
 sleep 0.5
 
 # === WS3: build column order explicitly ===
-# Target: [gmail+calendar] | slack | tokimeki | x
-#
-# Strategy: position from right to left, then merge gmail+calendar.
+# Target: [gmail+calendar] | slack
 # After all moves to WS3, columns are in unknown order.
-# We anchor gmail at col1 and x at last, then place the rest.
 
 niri msg action focus-workspace "WS3"
 sleep 0.3
 
-# Step 1: gmail → col1
+# Step 1: slack → last
+focus "$slack_id"
+niri msg action move-column-to-last
+sleep 0.2
+
+# Step 2: calendar → first, then gmail → first (order: gmail | calendar | slack)
+focus "$calendar_id"
+niri msg action move-column-to-first
+sleep 0.2
 focus "$gmail_id"
 niri msg action move-column-to-first
 sleep 0.2
 
-# Step 2: x → last
-focus "$x_id"
-niri msg action move-column-to-last
-sleep 0.2
-
-# Step 3: tokimeki → second to last (move to last, then left once)
-focus "$tokimeki_id"
-niri msg action move-column-to-last
-sleep 0.2
-niri msg action move-column-left
-sleep 0.2
-
-# Step 4: slack → third from right (move to last, then left twice)
-focus "$slack_id"
-niri msg action move-column-to-last
-sleep 0.2
-niri msg action move-column-left
-sleep 0.2
-niri msg action move-column-left
-sleep 0.2
-
-# Now order: [gmail] | [calendar] | [slack] | [tokimeki] | [x]
-
-# Step 5: calendar → col2 (right of gmail)
-focus "$calendar_id"
-niri msg action move-column-to-first
-sleep 0.2
-niri msg action move-column-right
-sleep 0.2
-
-# Now order: [gmail] | [calendar] | [slack] | [tokimeki] | [x]
-
-# Step 6: merge - focus gmail and consume calendar from the right
-# gmail is alone at col1, calendar is alone at col2
-# consume-or-expel-window-right: grabs calendar into gmail's column below gmail ✓
+# Step 3: merge — gmail consumes calendar from the right (calendar below gmail)
 focus "$gmail_id"
 niri msg action consume-or-expel-window-right
 sleep 0.3
 
-# Final order: [gmail(top)+calendar(bottom)] | [slack] | [tokimeki] | [x]
+# Final order: [gmail(top)+calendar(bottom)] | [slack]
 
 # === Set column widths ===
-[ -n "$gmail_id" ]    && { focus "$gmail_id";    niri msg action set-column-width "50%"; sleep 0.1; }
-[ -n "$slack_id" ]    && { focus "$slack_id";    niri msg action set-column-width "33%"; sleep 0.1; }
-[ -n "$tokimeki_id" ] && { focus "$tokimeki_id"; niri msg action set-column-width "23%"; sleep 0.1; }
-[ -n "$x_id" ]        && { focus "$x_id";        niri msg action set-column-width "23%"; sleep 0.1; }
+[ -n "$gmail_id" ] && { focus "$gmail_id"; niri msg action set-column-width "50%"; sleep 0.1; }
+[ -n "$slack_id" ] && { focus "$slack_id"; niri msg action set-column-width "33%"; sleep 0.1; }
 
 # Return focus to WS2 (Alacritty)
 niri msg action focus-workspace "WS2"

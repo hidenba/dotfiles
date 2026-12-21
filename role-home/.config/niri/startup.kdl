@@ -1,5 +1,16 @@
 // Startup apps for the personal/gaming user (hidenba-home). Included from config.kdl.
 // No work apps here: work Chrome profile, Slack and session-layout.sh live in role-work.
+// Chrome here only has the personal (Default) profile.
 spawn-at-startup "google-chrome-stable"
 spawn-at-startup "alacritty"
 spawn-at-startup "steam" "-silent"
+// WS3 (DP-5, above center): TOKIMEKI | X  (PWAs of the Default profile;
+// install them once in this user's Chrome). Width rules are in config.kdl.
+// sleep so the main Chrome owns the singleton before the app instances start
+spawn-sh-at-startup "sleep 5 && google-chrome-stable --profile-directory=Default --app-id=oabljfpldnlibhnolagcomejpdljdgda"
+spawn-sh-at-startup "sleep 5 && google-chrome-stable --profile-directory=Default --app-id=lodlkdfmihgonocnmddehnfgiljnadcf"
+window-rule {
+    match app-id=r#"^chrome-oabljfpldnlibhnolagcomejpdljdgda-Default$"#
+    match app-id=r#"^chrome-lodlkdfmihgonocnmddehnfgiljnadcf-Default$"#
+    open-on-workspace "WS3"
+}
