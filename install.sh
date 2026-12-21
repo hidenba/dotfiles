@@ -103,8 +103,9 @@ phase_dotfiles() {
 
     # On a fresh home, stow would fold ~/.local/share into a symlink to
     # desktop-entries/ and app data (Steam etc.) would end up inside the repo.
-    # Pre-create it so only share/applications gets linked.
-    mkdir -p "$HOME/.local/share"
+    # Pre-create it so only share/applications gets linked, and make that a
+    # real directory too (apps write mimeapps.list there).
+    mkdir -p "$HOME/.local/share/applications"
 
     # Dry run first
     info "Running stow --simulate..."
