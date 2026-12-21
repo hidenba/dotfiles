@@ -1,0 +1,38 @@
+#!/bin/bash
+# Run xremap only while this login session is the one on screen.
+#
+# Two users can be logged in at once (tty1 / tty2, switched with Ctrl+Alt+Fn).
+# xremap grabs the physical keyboard exclusively and keeps the grab even when
+# its session is in the background, so the other session gets no keys. Start
+# xremap when our session becomes active and stop it when it goes inactive.
+cfg="$HOME/.config/xremap/config.yml"
+sid="${XDG_SESSION_ID:-$(loginctl show-user "$USER" -p Display --value)}"
+pid=""
+
+stop_xremap() {
+    if [ -n "$pid" ]; then
+        kill "$pid" 2>/dev/null
+        wait "$pid" 2>/dev/null
+        pid=""
+    fi
+}
+trap 'stop_xremap; exit 0' TERM INT HUP
+
+while :; do
+    active="$(loginctl show-session "$sid" -p Active --value 2>/dev/null)"
+    if [ -z "$active" ]; then
+        # session is gone
+        stop_xremap
+        exit 0
+    elif [ "$active" = yes ]; then
+        # (re)start; a failed start (keyboard still grabbed by the other
+        # session's xremap for a moment) is retried on the next tick
+        if [ -z "$pid" ] || ! kill -0 "$pid" 2>/dev/null; then
+            xremap --watch "$cfg" &
+            pid=$!
+        fi
+    else
+        stop_xremap
+    fi
+    sleep 1
+done

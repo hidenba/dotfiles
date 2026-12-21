@@ -270,13 +270,13 @@ workspace "WS3" {
     open-on-output "DP-5"
 }
 
-// Emacs keybindings via xremap
-spawn-sh-at-startup "sleep 1 && xremap --watch ~/.config/xremap/config.yml"
+// Emacs keybindings via xremap. The wrapper runs xremap only while this
+// session is on screen, so a second user's session (tty2) gets the keyboard.
+spawn-sh-at-startup "sleep 1 && exec ~/.local/bin/xremap-session"
 
-// XWayland support via xwayland-satellite
-spawn-at-startup "xwayland-satellite"
+// XWayland: niri starts xwayland-satellite on demand and sets DISPLAY itself,
+// picking a free display number (a second user's session must not use :0).
 environment {
-    DISPLAY ":0"
     LANGUAGE "ja"
     GTK_THEME "Adwaita:dark"
 }
