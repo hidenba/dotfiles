@@ -350,10 +350,10 @@ window-rule {
     match app-id=r#"^chrome-kjbdgfilnfhdoflbpgamdcdgpehopbep-Profile_1$"#
     default-column-width { proportion 0.5; }
 }
-// WS3: Slack (33% width, sits left of BlueSky)
+// WS3: Slack (50% width, right of Gmail + Calendar)
 window-rule {
     match app-id="slack"
-    default-column-width { proportion 0.33333; }
+    default-column-width { proportion 0.5; }
 }
 // WS3: TOKIMEKI, X (23% width) — hidenba-home only (role-home)
 window-rule {

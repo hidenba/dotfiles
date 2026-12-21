@@ -119,7 +119,7 @@ sleep 0.3
 
 # === Set column widths ===
 [ -n "$gmail_id" ] && { focus "$gmail_id"; niri msg action set-column-width "50%"; sleep 0.1; }
-[ -n "$slack_id" ] && { focus "$slack_id"; niri msg action set-column-width "33%"; sleep 0.1; }
+[ -n "$slack_id" ] && { focus "$slack_id"; niri msg action set-column-width "50%"; sleep 0.1; }
 
 # Return focus to WS2 (Alacritty)
 niri msg action focus-workspace "WS2"
