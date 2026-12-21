@@ -10,6 +10,9 @@ obs/.config/obs-studio/logs/
 obs/.config/obs-studio/plugin_config/
 obs/.config/obs-studio/crashes/
 obs/.config/obs-studio/profiler_data/
+obs/.config/obs-studio/global.ini
+obs/.config/obs-studio/user.ini
+obs/.config/obs-studio/plugin_manager/
 
 # Python cache
 __pycache__/
@@ -24,6 +27,9 @@ scripts/.local/state/
 
 # Downloaded binaries (not config, install separately)
 scripts/.local/bin/stripe
+scripts/.local/bin/session-manager-plugin
+# Throwaway symlinks into temp dirs
+scripts/.local/bin/python3.*
 systemd-user/.config/systemd/user/default.target.wants/
 
 # Screenshots
@@ -31,6 +37,8 @@ wallpaper/Pictures/Screenshots/
 
 # darktable RAW exports (large originals, not config)
 wallpaper/Pictures/darktable_exported/
+# Photo shoots (GBs of RAW/JPEG + xmp)
+wallpaper/Pictures/motogp2026/
 
 # Editor backups
 *~
