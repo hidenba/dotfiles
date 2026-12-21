@@ -2,9 +2,8 @@
 # Arrange windows at startup:
 # - WS1 (DP-6, left):           Chrome work profile (all session-restored
 #                               work windows go here)
-# - DP-6 second workspace:      Chrome personal profile (default width).
-#                               Lives on the implicit dynamic workspace right
-#                               below WS1 — no named workspace for it.
+# Personal browsing (Chrome Default profile window) lives in the hidenba-home
+# session now (Ctrl+Alt+F2); only the TOKIMEKI / X apps stay here.
 # - WS2 (DP-4, center):         Alacritty
 # - WS3 (DP-5, above center):   Gmail(top)+Calendar(bottom) | Slack | TOKIMEKI | X
 
@@ -60,12 +59,9 @@ focus() {
     sleep 0.2
 }
 
-# === Identify work vs personal Chrome ===
-# Both profiles share app-id "google-chrome", so we time-slice instead of
-# indexing: wait for the first work window to appear, let session restore
-# settle, snapshot every google-chrome id at that point (= work), then launch
-# the personal profile ourselves and watch for a window id that is not in the
-# snapshot (= personal).
+# === Collect work Chrome windows ===
+# Wait for the first work window to appear, let session restore settle, then
+# snapshot every "google-chrome" window id (= work windows, sent to WS1).
 for i in $(seq 1 60); do
     if [ -n "$(list_chrome_ids)" ]; then
         break
@@ -74,27 +70,6 @@ for i in $(seq 1 60); do
 done
 sleep "$WORK_CHROME_SETTLE_SECONDS"
 work_chrome_ids="$(list_chrome_ids)"
-
-# Launch the personal profile after the snapshot. setsid -f keeps it detached
-# from this script's process group so it survives session-layout.sh exiting.
-setsid -f google-chrome-stable --profile-directory=Default >/dev/null 2>&1 || true
-
-chrome_default_id=""
-for i in $(seq 1 60); do
-    chrome_default_id=$(niri msg -j windows | python3 -c "
-import json, sys
-existing = set('$work_chrome_ids'.split())
-new = sorted(
-    w['id'] for w in json.load(sys.stdin)
-    if w['app_id']=='google-chrome' and str(w['id']) not in existing
-)
-if new: print(new[0])
-" 2>/dev/null)
-    if [ -n "$chrome_default_id" ]; then
-        break
-    fi
-    sleep 0.5
-done
 
 # Wait for the remaining apps.
 alacritty_id=$(wait_for_app "Alacritty")
@@ -111,14 +86,6 @@ for wid in $work_chrome_ids; do
     move_to_workspace "$wid" "WS1"
 done
 move_to_workspace "$alacritty_id" "WS2"
-# Personal Chrome: park it on WS1 first, then push it down to the dynamic
-# workspace right below WS1 on DP-6.
-move_to_workspace "$chrome_default_id" "WS1"
-if [ -n "$chrome_default_id" ]; then
-    focus "$chrome_default_id"
-    niri msg action move-column-to-workspace-down
-    sleep 0.2
-fi
 move_to_workspace "$gmail_id" "WS3"
 move_to_workspace "$calendar_id" "WS3"
 move_to_workspace "$slack_id" "WS3"

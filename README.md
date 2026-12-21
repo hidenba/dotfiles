@@ -274,6 +274,19 @@ stow --target="$HOME" newapp
 - Steam のデータ (`~/.local/share/Steam`) と Factorio のセーブ (`~/.factorio`) は `hidenba-home` 側にある。仕事ユーザーでは Steam を起動しない
 - 仕事のシークレット (`~/.zshenv.local`, AWS, VPN証明書など) は `hidenba` 側にのみ置く
 
+### 2つのデスクトップを切り替える
+
+両ユーザーでログインしたままにして、画面ごと切り替えて使う。プライベートの Chrome (メール・買い物・調べもの) と Steam は hidenba-home 側で開く。仕事側の Chrome Default プロファイルは TOKIMEKI / X のアプリ用にだけ残している。
+
+| VT | 入り方 | 切り替えキー |
+|----|--------|-------------|
+| tty1 | greetd (YubiKey / パスワード) | `Ctrl+Alt+F1` |
+| tty2 | テキストのログイン画面でログイン → `~/.zprofile` (shell パッケージ) が `niri-session` を自動起動 | `Ctrl+Alt+F2` |
+
+- どちらのユーザーがどの VT で入っても構わない。tty3 以降は普通のテキストコンソール (レスキュー用)
+- GPU・音・入力デバイスは logind が表示中のセッションへ自動で付け替える
+- 2つの niri が同時に動くので VRAM は両方の分を使う
+
 ### hidenba-home の作成手順 (仕事ユーザーで実行)
 
 ```bash
