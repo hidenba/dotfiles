@@ -4,7 +4,6 @@
         "idle_inhibitor",
         "pulseaudio",
         "network",
-        "custom/tailscale",
         "custom/sleep-lock",
         "group/cpu",
         "group/gpu",

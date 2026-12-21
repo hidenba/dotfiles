@@ -267,7 +267,7 @@ stow --target="$HOME" newapp
 | role パッケージの中身 | 役割 |
 |----------------------|------|
 | `.config/niri/startup.kdl` | `config.kdl` の `include "startup.kdl"` で読まれる自動起動アプリ |
-| `.config/waybar/modules.jsonc` | `config.jsonc` の `include` で読まれる `modules-right` (home は VPN ボタンなし) |
+| `.config/waybar/modules.jsonc` | `config.jsonc` の `include` で読まれる `modules-right` (home は VPN / Tailscale ボタンなし) |
 
 - `./install.sh` (= `./install.sh work`) — 従来どおり全フェーズ。パッケージ・`/etc`・システムサービスはこちらで管理
 - `./install.sh home` — sudo不要な Phase 2 (stow) とユーザーサービスのみ

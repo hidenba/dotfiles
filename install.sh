@@ -266,11 +266,10 @@ phase_services() {
         "atlantic-suspend-fix.service"
     )
 
-    local user_services=(
-        "tailscale-sleep-inhibit.service"
-    )
+    # VPN / Tailscale and meeting tools are work-only
+    local user_services=()
     if [ "$ROLE" = "work" ]; then
-        user_services+=("obs-meet-bridge.service")
+        user_services+=("tailscale-sleep-inhibit.service" "obs-meet-bridge.service")
     fi
 
     # home role has no sudo: system services are managed from the work user
