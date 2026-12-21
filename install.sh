@@ -151,6 +151,7 @@ phase_system() {
         "greetd/sway-config"
         "pam.d/swaylock"
         "pam.d/greetd"
+        "pam.d/login"
         "pam.d/polkit-1"
         "systemd/network/20-wired.network"
         "systemd/system/niri-resume-fix.service"

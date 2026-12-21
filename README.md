@@ -281,7 +281,7 @@ stow --target="$HOME" newapp
 | VT | 入り方 | 切り替えキー |
 |----|--------|-------------|
 | tty1 | greetd (YubiKey / パスワード) | `Ctrl+Alt+F1` |
-| tty2 | テキストのログイン画面でログイン → `~/.zprofile` (shell パッケージ) が `niri-session` を自動起動 | `Ctrl+Alt+F2` |
+| tty2 | テキストのログイン画面でユーザー名入力 → YubiKey タッチ (またはパスワード) → `~/.zprofile` (shell パッケージ) が `niri-session` を自動起動 | `Ctrl+Alt+F2` |
 
 - どちらのユーザーがどの VT で入っても構わない。tty3 以降は普通のテキストコンソール (レスキュー用)
 - GPU・音・入力デバイスは logind が表示中のセッションへ自動で付け替える
@@ -332,6 +332,7 @@ YubiKeyタッチによるパスワードレス認証を3層で使用している
 | ログイン (greetd) | `etc/pam.d/greetd` | YubiKeyタッチで認証。未接続時はパスワードにフォールバック |
 | 画面ロック解除 (swaylock) | `etc/pam.d/swaylock` | 同上 |
 | 特権操作 (polkit) | `etc/pam.d/polkit-1` | 同上 |
+| テキストコンソール (tty2 の2人目のデスクトップ) | `etc/pam.d/login` | 同上 |
 
 **PAMルール**:
 
