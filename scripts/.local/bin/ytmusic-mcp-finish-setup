@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+
+$HOME/.local/bin/ytmusic-mcp-auth
+
+if codex mcp get ytmusic >/dev/null 2>&1; then
+  echo "ytmusic MCP はすでに登録されています。"
+else
+  codex mcp add ytmusic -- $HOME/.local/bin/ytmusic-mcp-server
+fi
+
+echo
+echo "登録結果:"
+codex mcp get ytmusic
+echo
+echo "セットアップ完了。Codexを再起動し、この会話を開き直してください。"

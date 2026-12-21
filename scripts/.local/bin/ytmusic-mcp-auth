@@ -1,0 +1,3 @@
+#!/bin/sh
+exec $HOME/.local/share/codex-mcp/ytmusic-mcp/1c23ea8fdea6737e0fa65e9aa526bf33786f87d0/.venv/bin/python \
+  $HOME/.local/share/codex-mcp/ytmusic-mcp/1c23ea8fdea6737e0fa65e9aa526bf33786f87d0/setup_auth_secure.py
