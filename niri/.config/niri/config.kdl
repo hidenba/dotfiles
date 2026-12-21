@@ -355,14 +355,14 @@ window-rule {
     match app-id="slack"
     default-column-width { proportion 0.5; }
 }
-// WS3: TOKIMEKI, X (23% width) — hidenba-home only (role-home)
+// WS3: TOKIMEKI, X (50% width) — hidenba-home only (role-home)
 window-rule {
     match app-id=r#"^chrome-oabljfpldnlibhnolagcomejpdljdgda-Default$"#
-    default-column-width { proportion 0.23333; }
+    default-column-width { proportion 0.5; }
 }
 window-rule {
     match app-id=r#"^chrome-lodlkdfmihgonocnmddehnfgiljnadcf-Default$"#
-    default-column-width { proportion 0.23333; }
+    default-column-width { proportion 0.5; }
 }
 // WS2: Alacritty
 window-rule {
