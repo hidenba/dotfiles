@@ -417,6 +417,20 @@ pamu2fcfg -n >> ~/.config/Yubico/u2f_keys
 
 なお `~/.local/share/keyrings/Default_keyring.keyring` を後から暗号化したい場合は `seahorse` で "Login" を右クリック → "Change Password" でマスターパスワードを設定可能 (代わりにログインのたびに1回入力が必要になる)。
 
+### ログインのたびにキーリングのパスワードを聞かれるとき
+
+初回のダイアログでパスワードを付けるとこうなる。YubiKey ログインでは PAM がパスワードを受け取れず、gnome-keyring は FIDO での解錠に対応していない。そのユーザーのデスクトップで次を実行し、今のパスワードを入れ、新しいパスワードは空にする (平文保存になる。保護は LUKS とホームの 0700 のみ)。
+
+```bash
+keyring-change-password
+```
+
+### 1Password を YubiKey で解錠する
+
+1. 1Password の 設定 → セキュリティ → 「システム認証を使ってロック解除」をオンにする (ユーザーごと)
+2. 以降は polkit 経由になり、`etc/pam.d/polkit-1` の pam_u2f で YubiKey タッチが使える
+3. CLI / SSH エージェントの承認は `/usr/share/polkit-1/actions/com.1password.1Password.policy` の `policykit.owner` にいるユーザーだけ。この一覧はパッケージのビルド時に `/etc/passwd` から作られるので、ユーザーを追加したら `1password` を再ビルドするか `unix-user:<名前>` を書き足す
+
 ### 確認方法
 
 ```bash
